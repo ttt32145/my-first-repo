@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jakarta Web 应用开发技术 · 习题自测</title>
+<style>
+  :root{
+    --bg:#f3f5fa; --card:#ffffff; --ink:#1e2733; --muted:#6c7a8d;
+    --line:#e2e8f2; --brand:#1f3864; --brand-soft:#eaf0fb;
+    --ok:#1a8f5c; --ok-soft:#e8f7ef; --bad:#c0392b; --bad-soft:#fdecea;
+    --warn:#a86400; --warn-soft:#fdf3e2;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+  button,.opt,select,label{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+  body{
+    background:var(--bg); color:var(--ink);
+    font:15px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC","Hiragino Sans GB",sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .app{max-width:900px;margin:0 auto;padding:18px 16px 60px}
+
+  /* ---------- top bar ---------- */
+  .topbar{
+    background:linear-gradient(135deg,#1f3864 0%,#2c5282 100%);
+    color:#fff;border-radius:16px;padding:18px 20px 12px;
+    box-shadow:0 10px 24px rgba(31,56,100,.18);
+    position:sticky;top:12px;z-index:20;
+  }
+  .brand{display:flex;align-items:center;gap:12px}
+  .logo{
+    width:42px;height:42px;border-radius:12px;flex:0 0 auto;
+    background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);
+    display:grid;place-items:center;font-weight:700;font-size:20px;letter-spacing:.5px;
+  }
+  .brand h1{font-size:17px;margin:0;font-weight:600;letter-spacing:.3px}
+  .brand .sub{margin:2px 0 0;font-size:12.5px;color:rgba(255,255,255,.78)}
+  .meters{display:flex;gap:18px;margin:14px 0 10px;flex-wrap:wrap}
+  .meter{display:flex;flex-direction:column;line-height:1.25}
+  .meter .k{font-size:11.5px;color:rgba(255,255,255,.7);letter-spacing:.5px}
+  .meter .v{font-size:16px;font-weight:600;font-variant-numeric:tabular-nums}
+  .meter .v.ok{color:#7ee2b0}
+  .meter .v.bad{color:#ffb1a8}
+  .bar{height:5px;border-radius:99px;background:rgba(255,255,255,.2);overflow:hidden}
+  .bar i{display:block;height:100%;width:0;border-radius:99px;background:#8fc3ff;transition:width .28s ease}
+
+  /* ---------- toolbar ---------- */
+  .toolbar{
+    display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+    margin:16px 0 14px;padding:10px 14px;background:var(--card);
+    border:1px solid var(--line);border-radius:12px;
+  }
+  .toolbar label{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
+  select{
+    font:inherit;font-size:13px;color:var(--ink);background:#fbfcfe;
+    border:1px solid var(--line);border-radius:8px;padding:6px 8px;max-width:220px;
+  }
+  select:focus{outline:2px solid #c6d8f6;outline-offset:1px}
+  .switch{cursor:pointer;user-select:none}
+  .switch input{accent-color:var(--brand);width:15px;height:15px}
+  button{font:inherit;cursor:pointer;border-radius:9px;border:1px solid transparent;transition:.15s}
+  button:disabled{cursor:not-allowed;opacity:.6}
+  .ghost{background:#fff;border-color:var(--line);color:var(--muted);padding:6px 12px;font-size:13px}
+  .ghost:hover{border-color:#c8d4e6;color:var(--brand)}
+  .primary{background:var(--brand);color:#fff;padding:9px 18px;font-size:14px;font-weight:500}
+  .primary:hover{background:#16294b}
+  .spacer{flex:1 1 auto}
+
+  /* ---------- card ---------- */
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:16px;
+    padding:22px 22px 16px;box-shadow:0 6px 18px rgba(31,56,100,.05);
+  }
+  .qmeta{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+  .chip{font-size:12px;padding:2px 9px;border-radius:99px;background:var(--brand-soft);color:var(--brand);font-weight:600}
+  .chip.blank{background:#eef7f1;color:var(--ok)}
+  .chip.judge{background:#fdf1e6;color:var(--warn)}
+  .chip.flag{background:var(--warn-soft);color:var(--warn);font-weight:500}
+  .sum{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .stem{font-size:16.5px;line-height:1.85;letter-spacing:.2px}
+  .stem p{margin:0}
+  .code{
+    margin:10px 0 4px;padding:10px 12px;border-radius:10px;background:#f6f8fb;
+    border:1px solid #e9eef6;overflow:auto;
+  }
+  .code pre{margin:0;font:12.5px/1.7 "Cascadia Mono",Consolas,"SFMono-Regular",Menlo,monospace;color:#33415c}
+
+  .body{margin-top:14px;display:flex;flex-direction:column;gap:9px}
+  .opt{
+    display:flex;gap:11px;align-items:flex-start;text-align:left;width:100%;
+    background:#fff;border:1px solid var(--line);border-radius:11px;
+    padding:10px 13px;font-size:15px;color:var(--ink);line-height:1.65;
+  }
+  .opt:hover:not(:disabled){border-color:#b9cbe8;background:#fafcff}
+  .opt .k{
+    flex:0 0 auto;width:22px;height:22px;border-radius:7px;background:#f0f4fa;color:#5b6b80;
+    display:grid;place-items:center;font-size:12.5px;font-weight:700;margin-top:1px;
+  }
+  .opt .t{flex:1 1 auto;word-break:break-word}
+  .opt.correct{border-color:#9fd8b9;background:var(--ok-soft)}
+  .opt.correct .k{background:var(--ok);color:#fff}
+  .opt.wrong{border-color:#efb3ac;background:var(--bad-soft)}
+  .opt.wrong .k{background:var(--bad);color:#fff}
+  .opt.hint{border-color:#a9c4ee;background:#f2f7ff}
+  .opt.hint .k{background:#8fb4ea;color:#fff}
+
+  .judge-row{display:flex;gap:12px}
+  .judge-row .opt{justify-content:center;padding:14px 10px;font-size:16px;font-weight:600;letter-spacing:.5px}
+
+  .blankline{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .blankline + .blankline{margin-top:6px}
+  .blank-no{font-size:12.5px;color:var(--muted);flex:0 0 auto}
+  input[type=text]{
+    font:inherit;padding:8px 11px;border:1px solid var(--line);border-radius:9px;
+    min-width:220px;flex:1 1 240px;background:#fbfcfe;color:var(--ink);
+  }
+  input[type=text]:focus{outline:2px solid #c6d8f6;outline-offset:1px;border-color:#a9c4ee}
+  input[type=text].ok{border-color:#9fd8b9;background:var(--ok-soft)}
+  input[type=text].no{border-color:#efb3ac;background:var(--bad-soft)}
+
+  .fb{margin-top:14px;border-radius:11px;padding:11px 13px;font-size:14px;line-height:1.7}
+  .fb.ok{background:var(--ok-soft);border:1px solid #bfe6cf;color:#14603f}
+  .fb.bad{background:var(--bad-soft);border:1px solid #f3c5bf;color:#84261c}
+  .fb.info{background:#f4f7fc;border:1px solid #dde6f4;color:#425268}
+  .fb b{font-weight:700}
+  .fb .note{margin-top:5px;font-size:13px;color:#7a5a12;background:#fdf6e6;border:1px dashed #e8cf9a;border-radius:8px;padding:7px 10px}
+
+  .nav{display:flex;align-items:center;gap:12px;margin-top:16px;padding-top:13px;border-top:1px solid var(--line)}
+  .nav .tip{font-size:12.5px;color:var(--muted);flex:1 1 auto;text-align:right}
+
+  /* ---------- 错题练习 / 结束答题 ---------- */
+  #btnWrong{display:inline-flex;align-items:center;gap:5px}
+  #btnWrong:disabled{opacity:.45;cursor:not-allowed}
+  #wrongN{display:inline-block;min-width:18px;padding:0 5px;border-radius:9px;background:#e8eefb;color:#1f3864;font-size:12px;line-height:17px;text-align:center;font-variant-numeric:tabular-nums}
+  #btnWrong:disabled #wrongN{background:#eceff4;color:#8b98a9}
+  .nav #btnEnd{color:#8a4b2a;border-color:#e8d3c4;background:#fff8f3}
+  .nav #btnEnd:hover{border-color:#d9b79c;background:#fdf0e7}
+
+  /* ---------- finish ---------- */
+  .hidden{display:none !important}
+  .finish{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:26px;margin-top:16px}
+  .finish h2{margin:0 0 6px;font-size:20px}
+  .finish .score{display:flex;gap:22px;flex-wrap:wrap;margin:14px 0 18px}
+  .finish .score div{background:#f7f9fd;border:1px solid var(--line);border-radius:12px;padding:10px 16px;min-width:110px}
+  .finish .score span{display:block;font-size:12px;color:var(--muted)}
+  .finish .score strong{font-size:22px;font-variant-numeric:tabular-nums}
+  .wrong-list{display:flex;flex-direction:column;gap:10px;max-height:46vh;overflow:auto;padding-right:4px}
+  .wi{border:1px solid var(--line);border-radius:11px;padding:11px 13px;background:#fcfdff}
+  .wi .h{display:flex;gap:8px;align-items:center;font-size:12.5px;color:var(--muted);margin-bottom:4px;flex-wrap:wrap}
+  .wi .q{font-size:14.5px}
+  .wi .a{margin-top:6px;font-size:13.5px;color:var(--ok)}
+  .wi .a em{color:var(--bad);font-style:normal}
+  .finish-actions{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+
+  .foot{margin-top:18px;font-size:12.5px;color:#8b98a9;line-height:1.8}
+  kbd{font:12px/1 "Cascadia Mono",Consolas,monospace;background:#f0f3f9;border:1px solid #dde4ef;border-bottom-width:2px;border-radius:5px;padding:2px 5px;color:#4b5a70}
+  @media (max-width:640px){
+    .app{padding:10px 10px 40px}
+    .topbar{position:static;padding:14px 15px 10px;border-radius:14px}
+    .brand h1{font-size:15.5px}
+    .brand .sub{font-size:12px}
+    .meters{gap:10px 16px;margin:12px 0 8px}
+    .meter .v{font-size:15px}
+    .toolbar{gap:9px 10px;padding:9px 10px;margin:12px 0 10px}
+    .toolbar label{font-size:12.5px;flex:0 0 auto;white-space:nowrap}
+    .toolbar select{flex:0 1 auto;min-width:0;max-width:54vw;font-size:13px;padding:7px 8px}
+    .toolbar .spacer{display:none}
+    .toolbar .ghost{margin-left:0}
+    .card{padding:16px 14px 12px;border-radius:13px}
+    .stem{font-size:15.5px;line-height:1.8}
+    .opt{padding:12px 12px;font-size:14.5px;line-height:1.6}
+    .judge-row{gap:9px}
+    .judge-row .opt{padding:16px 8px;font-size:15.5px}
+    .code pre{font-size:11.5px}
+    .nav{gap:8px}
+    .nav .tip{display:none}
+    .nav button{flex:1 1 auto;padding:10px 8px}
+    .finish{padding:18px 15px}
+    .finish h2{font-size:18px}
+    .finish .score{gap:10px;margin:12px 0 14px}
+    .finish .score div{flex:1 1 calc(50% - 5px);min-width:0;padding:9px 11px}
+    .finish .score strong{font-size:19px}
+    .finish-actions button{flex:1 1 auto}
+    .foot{font-size:11.5px}
+    input[type=text]{min-width:0}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">J</div>
+      <div>
+        <h1>Jakarta Web 应用开发技术 · 习题自测</h1>
+        <p class="sub">课后习题在线刷题 · <span id="poolInfo">加载中…</span></p>
+      </div>
+    </div>
+    <div class="meters">
+      <div class="meter"><span class="k">进度</span><span class="v" id="mDone">0 / 0</span></div>
+      <div class="meter"><span class="k">正确</span><span class="v ok" id="mOk">0</span></div>
+      <div class="meter"><span class="k">错误</span><span class="v bad" id="mBad">0</span></div>
+      <div class="meter"><span class="k">正确率</span><span class="v" id="mRate">—</span></div>
+    </div>
+    <div class="bar"><i id="barFill"></i></div>
+  </header>
+
+  <section class="toolbar">
+    <label>题型
+      <select id="fType">
+        <option value="all">全部</option>
+        <option value="choice">选择题</option>
+        <option value="blank">填空题</option>
+        <option value="judge">判断题</option>
+      </select>
+    </label>
+    <label>章节 <select id="fChapter"></select></label>
+    <label class="switch"><input type="checkbox" id="shuffle"> 乱序</label>
+    <label class="switch"><input type="checkbox" id="reveal"> 显示答案</label>
+    <span class="spacer"></span>
+    <button class="ghost" id="btnWrong" disabled>错题练习 <b id="wrongN">0</b></button>
+    <button class="ghost" id="btnRestart">重新开始</button>
+  </section>
+
+  <main id="cardArea"></main>
+
+  <section class="finish hidden" id="finish">
+    <h2 id="finishTitle">这一轮做完了 🎉</h2>
+    <p class="sum" id="finishSub"></p>
+    <div class="score">
+      <div><span>正确率</span><strong id="fRate">—</strong></div>
+      <div><span>答对</span><strong id="fOk">0</strong></div>
+      <div><span>答错</span><strong id="fBad">0</strong></div>
+      <div><span>用时</span><strong id="fTime">—</strong></div>
+    </div>
+    <h3 style="font-size:15px;margin:4px 0 10px">错题回顾</h3>
+    <div class="wrong-list" id="wrongList"></div>
+    <div class="finish-actions">
+      <button class="ghost hidden" id="btnResume">继续作答</button>
+      <button class="primary" id="btnAgain">再刷一遍</button>
+      <button class="ghost" id="btnWrongOnly">只练错题</button>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <p id="footInfo"></p>
+    <p>操作：<kbd>1</kbd>–<kbd>6</kbd> 选选项 · <kbd>Enter</kbd> 下一题 · <kbd>←</kbd> <kbd>→</kbd> 上下题 · 填空题输入后按 <kbd>Enter</kbd> 判题。答错的题会累计到「错题练习」，随时点「结束答题」交卷看成绩。</p>
+  </footer>
+</div>
+
+<script>
+const QUIZ = {"items":[{"id":"choice-第 1 章　Jakarta EE 概述-（14）","type":"choice","chapter":"第 1 章　Jakarta EE 概述","no":"（14）","text":"（　）技术不属于 Jakarta EE 10 的 Web 应用。","code":[],"answer":"B","flag":false,"problem":"","options":["A. JSP","B. JSON-B","C. Web 服务","D. JSF"],"answerSet":["B"],"multi":false},{"id":"choice-第 1 章　Jakarta EE 概述-（15）","type":"choice","chapter":"第 1 章　Jakarta EE 概述","no":"（15）","text":"Jakarta EE 10 的 Web 应用，应该部署在（　）服务器上。","code":[],"answer":"B","flag":false,"problem":"","options":["A. Tomcat 10","B. Tomcat 10.1","C. Tomcat 11","D. Tomcat 9"],"answerSet":["B"],"multi":false},{"id":"choice-第 1 章　Jakarta EE 概述-（16）","type":"choice","chapter":"第 1 章　Jakarta EE 概述","no":"（16）","text":"下列关于 Tomcat 目录说法错误的是（　）。","code":[],"answer":"E","flag":false,"problem":"","options":["A. bin 目录——包含启动/关闭脚本","B. conf 目录——包含不同的配置文件","C. lib 目录——包含 Tomcat 使用的 JAR 文件","D. webapps 目录——包含 Web 项目示例，当发布 Web 应用时，默认把 Web 文件放置于此目录下","E. work 目录——包含 Web 项目示例，当发布 Web 应用时，默认把 Web 文件放置于此目录下"],"answerSet":["E"],"multi":false},{"id":"choice-第 1 章　Jakarta EE 概述-（17）","type":"choice","chapter":"第 1 章　Jakarta EE 概述","no":"（17）","text":"（多选题）下面的（　）协议属于应用层协议。","code":[],"answer":"B、C、D","flag":false,"problem":"","options":["A. TCP","B. HTTP","C. SOAP","D. POP3","E. IP"],"answerSet":["B","C","D"],"multi":true},{"id":"choice-第 2 章　Servlet 控制器-（1）","type":"choice","chapter":"第 2 章　Servlet 控制器","no":"（1）","text":"Servlet 处理客户端的表单数据提交请求，应该使用的接口和方法是（　）。","code":[],"answer":"D","flag":true,"problem":"答案有误。doPost() 是 HttpServlet 类的方法，ServletRequest 接口中不存在 doPost()，D 选项不成立；正确应为 B（HttpServlet doPost）。","options":["A. HttpServlet doHead","B. HttpServlet doPost","C. ServletRequest doGet","D. ServletRequest doPost"],"answerSet":["D"],"multi":false},{"id":"choice-第 2 章　Servlet 控制器-（2）","type":"choice","chapter":"第 2 章　Servlet 控制器","no":"（2）","text":"Servlet 的生命周期由一系列事件组成，把这些事件按照先后顺序排列，以下正确的是（　）。","code":[],"answer":"B","flag":false,"problem":"","options":["A. 加载类，实例化，请求处理，初始化，销毁","B. 加载类，实例化，初始化，请求处理，销毁","C. 实例化，加载类，初始化，请求处理，销毁","D. 加载类，初始化，实例化，请求处理，销毁"],"answerSet":["B"],"multi":false},{"id":"choice-第 2 章　Servlet 控制器-（3）","type":"choice","chapter":"第 2 章　Servlet 控制器","no":"（3）","text":"假设在 helloapp 应用中有一个 HelloServlet 类，它位于 org.javathink 包下，这个类的 class 文件应该放在（　）目录下。","code":[],"answer":"D","flag":false,"problem":"","options":["A. helloapp/HelloServlet.class","B. helloapp/WEB-INF/HelloServlet.class","C. helloapp/WEB-INF/classes/HelloServlet.class","D. helloapp/WEB-INF/classes/org/javathink/HelloServlet.class"],"answerSet":["D"],"multi":false},{"id":"choice-第 2 章　Servlet 控制器-（4）","type":"choice","chapter":"第 2 章　Servlet 控制器","no":"（4）","text":"下列关于 Servlet 的功能描述，不正确的是（　）。","code":[],"answer":"D","flag":false,"problem":"","options":["A. Servlet 可以创建并返回一个基于客户请求信息的完整 HTML 页面","B. Servlet 可以创建可嵌入现有 HTML 页面中的一部分 HTML 内容","C. Servlet 可以与其他 Web 服务器资源进行通信","D. Servlet 默认会顺序处理多个客户端的 HTTP 请求"],"answerSet":["D"],"multi":false},{"id":"choice-第 2 章　Servlet 控制器-（5）","type":"choice","chapter":"第 2 章　Servlet 控制器","no":"（5）","text":"下列对 HttpServlet 类描述错误的是（　）。","code":[],"answer":"B","flag":false,"problem":"","options":["A. HttpServlet 类是针对使用 HTTP，访问 Web 服务器的 Servlet 类的封装","B. HttpServlet 类通过实现 Servlet 接口，能够提供 HTTP 的功能","C. HttpServlet 类的 service() 方法实现了不同 HTTP 方法分发的功能","D. HttpServlet 的子类可以实现 doPost() 方法处理 HTTP 的 Post 请求"],"answerSet":["B"],"multi":false},{"id":"choice-第 2 章　Servlet 控制器-（6）","type":"choice","chapter":"第 2 章　Servlet 控制器","no":"（6）","text":"下面不属于 @WebServlet 注解属性的是（　）。","code":[],"answer":"D","flag":false,"problem":"","options":["A. name","B. asyncSupported","C. urlPatterns","D. params","E. loadOnStartup","F. value"],"answerSet":["D"],"multi":false},{"id":"choice-第 2 章　Servlet 控制器-（7）","type":"choice","chapter":"第 2 章　Servlet 控制器","no":"（7）","text":"下列关于 ServletConfig 接口说法错误的是（　）。","code":[],"answer":"C","flag":false,"problem":"","options":["A. ServletConfig 接口是一个由 Servlet 容器创建并使用的对象","B. ServletConfig 接口用于在 Servlet 初始化时读取初始化参数","C. ServletConfig 接口通过 getInitParameters() 方法读取初始化参数","D. ServletConfig 接口的 getServletContext() 方法可以返回当前的 ServletContext 对象"],"answerSet":["C"],"multi":false},{"id":"choice-第 2 章　Servlet 控制器-（8）","type":"choice","chapter":"第 2 章　Servlet 控制器","no":"（8）","text":"下列关于 ServletRequest 接口能处理的事情中，不正确的是（　）。","code":[],"answer":"C","flag":false,"problem":"","options":["A. 找到当前 HTTP 请求的主机名和端口号","B. 通过 request 对象的属性，传递数据到 JSP 中","C. 通过 request 对象，获取输入流和输出流对象","D. 启动异步处理的 AsyncContext 对象"],"answerSet":["C"],"multi":false},{"id":"choice-第 2 章　Servlet 控制器-（9）","type":"choice","chapter":"第 2 章　Servlet 控制器","no":"（9）","text":"下面关于 HttpServletResponse 接口，描述不正确的是（　）。","code":[],"answer":"D","flag":false,"problem":"","options":["A. HttpServletResponse 表示了对客户端的 HTTP 响应信息","B. JSP 中的内建对象 response 是一个 HttpServletResponse 实例","C. 调用 setCharacterEncoding() 方法，可以设置回应流的编码格式","D. 调用 getCookies() 方法，可以获取输出流中的所有 cookie 信息"],"answerSet":["D"],"multi":false},{"id":"choice-第 2 章　Servlet 控制器-（10）","type":"choice","chapter":"第 2 章　Servlet 控制器","no":"（10）","text":"创建 JSP 项目，配置文件 web.xml 应该在 Web 应用的（　）目录中。","code":[],"answer":"C","flag":false,"problem":"","options":["A. admin","B. servlet","C. WEB-INF","D. WebRoot"],"answerSet":["C"],"multi":false},{"id":"choice-第 2 章　Servlet 控制器-（11）","type":"choice","chapter":"第 2 章　Servlet 控制器","no":"（11）","text":"Servlet 的初始化参数只能在 Servlet 的（　）方法中获取。","code":[],"answer":"C","flag":false,"problem":"","options":["A. doPost()","B. doGet()","C. init()","D. destroy()"],"answerSet":["C"],"multi":false},{"id":"choice-第 2 章　Servlet 控制器-（12）","type":"choice","chapter":"第 2 章　Servlet 控制器","no":"（12）","text":"以下对象，不是由 Servlet 容器创建的是（　）。","code":[],"answer":"B","flag":false,"problem":"","options":["A. 自定义 HttpServlet 类的实例","B. ServletException 实例","C. ServletContext 实例","D. ServletRequest 实例","E. ServletConfig 实例"],"answerSet":["B"],"multi":false},{"id":"choice-第 2 章　Servlet 控制器-（13）","type":"choice","chapter":"第 2 章　Servlet 控制器","no":"（13）","text":"关于转发与重定向，描述不正确的是（　）。","code":[],"answer":"B","flag":true,"problem":"答案存疑。四个选项按字面均成立：转发（RequestDispatcher）与重定向（sendRedirect）都可以写相对路径或绝对路径；只有按“转发必须写以 / 开头的应用内绝对路径”的课本口径，B 才算错误项，题目表述有歧义。","options":["A. 转发只能在同一个 Web 应用下的资源间跳转，重定向可以访问其他 Web 应用的资源","B. 转发和重定向的资源路径，可以使用相对路径，也可以使用绝对路径","C. 转发是一次 HTTP 请求，重定向是两次 HTTP 请求","D. 转发不会刷新浏览器地址栏，重定向会刷新浏览器地址栏"],"answerSet":["B"],"multi":false},{"id":"choice-第 3 章　JSP 视图-（1）","type":"choice","chapter":"第 3 章　JSP 视图","no":"（1）","text":"（　）可在 JSP 页面出现该指令的位置处静态插入一个文件。","code":[],"answer":"C","flag":false,"problem":"","options":["A. page 指令标签","B. page 指令的 import 属性","C. include 指令标签","D. include 动作标签"],"answerSet":["C"],"multi":false},{"id":"choice-第 3 章　JSP 视图-（2）","type":"choice","chapter":"第 3 章　JSP 视图","no":"（2）","text":"在 JSP 中，使用 <jsp:useBean> 动作可以将 JavaBean 嵌入 JSP 页面，对 JavaBean 的访问范围不能是（　）。","code":[],"answer":"C","flag":false,"problem":"","options":["A. page","B. request","C. response","D. application"],"answerSet":["C"],"multi":false},{"id":"choice-第 3 章　JSP 视图-（3）","type":"choice","chapter":"第 3 章　JSP 视图","no":"（3）","text":"Page 指令的作用是（　）。","code":[],"answer":"A","flag":false,"problem":"","options":["A. 用来定义整个 JSP 页面的一些属性和这些属性的值","B. 用来在 JSP 页面内某处嵌入一个文件","C. 使该 JSP 页面动态包含一个文件","D. 指示 JSP 页面加载 Java plugin"],"answerSet":["A"],"multi":false},{"id":"choice-第 3 章　JSP 视图-（4）","type":"choice","chapter":"第 3 章　JSP 视图","no":"（4）","text":"关于 include 指令，下面表述错误的是（　）。","code":[],"answer":"B","flag":false,"problem":"","options":["A. include 指令用于把资源文件嵌入当前页面中","B. include 指令可以嵌入动态页面和静态页面","C. file 属性是目标资源的路径和文件名","D. file 属性可以使用相对路径，也可以使用绝对路径"],"answerSet":["B"],"multi":false},{"id":"choice-第 3 章　JSP 视图-（5）","type":"choice","chapter":"第 3 章　JSP 视图","no":"（5）","text":"下列关于 <jsp:useBean> 说法，错误的是（　）。","code":[],"answer":"B","flag":false,"problem":"","options":["A. <jsp:useBean> 用于定位或实例化一个 JavaBeans 组件","B. <jsp:useBean> 首先会试图定位一个 Bean 实例，如果这个 Bean 不存在，那么 <jsp:useBean> 就会从一个 class 或模板中进行实例化","C. <jsp:useBean> 元素的主体通常包含有 <jsp:setProperty> 元素，用于设置 Bean 的属性值","D. 如果这个 Bean 已经存在，<jsp:useBean> 能够定位它，那么主体中的内容将不会起作用"],"answerSet":["B"],"multi":false},{"id":"choice-第 3 章　JSP 视图-（6）","type":"choice","chapter":"第 3 章　JSP 视图","no":"（6）","text":"下面关于 jsp:setProperty 说法，错误的是（　）。","code":[],"answer":"E","flag":false,"problem":"","options":["A. jsp:setProperty 用来设置已经实例化的 Bean 对象的属性","B. name 属性表示要设置属性的是哪个 Bean","C. property 属性表示要设置哪个属性","D. Param 指定用哪个请求参数作为 Bean 属性的值","E. value 属性用来指定 Bean 属性的值，value 和 Param 参数可以同时使用"],"answerSet":["E"],"multi":false},{"id":"choice-第 3 章　JSP 视图-（7）","type":"choice","chapter":"第 3 章　JSP 视图","no":"（7）","text":"下面对 out 对象的说法，错误的是（　）。","code":[],"answer":"B","flag":false,"problem":"","options":["A. out 对象用于输出字符型数据","B. out 对象的作用域范围是 application","C. out.newLine() 方法用来输出一个换行符","D. out.close() 方法用来关闭输出流"],"answerSet":["B"],"multi":false},{"id":"choice-第 3 章　JSP 视图-（8）","type":"choice","chapter":"第 3 章　JSP 视图","no":"（8）","text":"下面关于 request 对象的说法，错误的是（　）。","code":[],"answer":"A","flag":true,"problem":"答案存疑。选项补齐后，A“request 是 ServletRequest 的一个实例”按 Java 语义其实成立（HttpServletRequest 继承 ServletRequest），课本是按“request 的实际类型是 HttpServletRequest”判它错；C 的“只能用 getAttribute() 读取”也偏绝对（EL 同样能取属性）。严格按字面，本题没有唯一错误项。","options":["A. request 对象是 ServletRequest 的一个实例","B. 当客户端请求一个 JSP 网页时，JSP 引擎会将客户端的请求信息包装在一个 request 对象中","C. 在 Servlet 中用 request.setAttribute() 存储的数据，在 JSP 页面只能用 request.getAttribute() 读取","D. request.getParameter() 方法返回指定参数的值"],"answerSet":["A"],"multi":false},{"id":"choice-第 3 章　JSP 视图-（9）","type":"choice","chapter":"第 3 章　JSP 视图","no":"（9）","text":"在 JSP 文件中加载动态页面可以用（　）。","code":[],"answer":"B","flag":false,"problem":"","options":["A. <%@ include file=\"fileName\" %> 指令","B. <jsp:include> 动作","C. page 指令","D. <jsp:forward> 动作","E. taglib 指令"],"answerSet":["B"],"multi":false},{"id":"choice-第 3 章　JSP 视图-（10）","type":"choice","chapter":"第 3 章　JSP 视图","no":"（10）","text":"当要在 JSP 页面中使用自定义标签时，下面错误的是（　）。","code":[],"answer":"C","flag":false,"problem":"","options":["A. 在 tld 文件中定义标签","B. 创建一个标签处理器","C. 在 JSP 页面中使用 page 指令，引入这个标签的标签库","D. 在 JSP 页面中使用 taglib 指令，引入这个标签的标签库"],"answerSet":["C"],"multi":false},{"id":"choice-第 3 章　JSP 视图-（11）","type":"choice","chapter":"第 3 章　JSP 视图","no":"（11）","text":"对于预定义 <%! 声明 %> 的说法，错误的是（　）。","code":[],"answer":"C","flag":false,"problem":"","options":["A. 一次可声明多个变量和方法，只要以“;”结尾就行","B. 一个声明仅在一个页面中有效","C. 声明的变量将作为局部变量使用","D. 声明信息不会在当前输出流中产生任何输出"],"answerSet":["C"],"multi":false},{"id":"choice-第 3 章　JSP 视图-（12）","type":"choice","chapter":"第 3 章　JSP 视图","no":"（12）","text":"在 JSP 中使用 <jsp:getProperty> 标记时，不会出现的属性是（　）。","code":[],"answer":"B、D","flag":false,"problem":"","options":["A. name","B. value","C. property","D. scope"],"answerSet":["B","D"],"multi":true},{"id":"choice-第 3 章　JSP 视图-（13）","type":"choice","chapter":"第 3 章　JSP 视图","no":"（13）","text":"在 JSP 中调用 JavaBean 时，不会用到的标记是（　）。","code":[],"answer":"A","flag":false,"problem":"","options":["A. <jsp:JavaBean>","B. <jsp:useBean>","C. <jsp:setProperty>","D. <jsp:getProperty>"],"answerSet":["A"],"multi":false},{"id":"choice-第 3 章　JSP 视图-（14）","type":"choice","chapter":"第 3 章　JSP 视图","no":"（14）","text":"在 JSP 中如果要导入 java.io.* 包，应该使用（　）指令。","code":[],"answer":"A","flag":false,"problem":"","options":["A. page","B. taglib","C. include","D. forward"],"answerSet":["A"],"multi":false},{"id":"choice-第 3 章　JSP 视图-（15）","type":"choice","chapter":"第 3 章　JSP 视图","no":"（15）","text":"如果当前 JSP 页面出现异常，需要转到一个异常页，设置 page 指令的（　）属性。","code":[],"answer":"D","flag":false,"problem":"","options":["A. Exception","B. isErrorPage","C. error","D. errorPage"],"answerSet":["D"],"multi":false},{"id":"choice-第 3 章　JSP 视图-（16）","type":"choice","chapter":"第 3 章　JSP 视图","no":"（16）","text":"JSP 中的隐式注释为（　）。","code":[],"answer":"C","flag":false,"problem":"","options":["A. // 注释内容","B. <!--注释内容-->","C. <%--注释内容--%>","D. /* 注释内容 */"],"answerSet":["C"],"multi":false},{"id":"choice-第 3 章　JSP 视图-（17）","type":"choice","chapter":"第 3 章　JSP 视图","no":"（17）","text":"下列（　）指令定义在 JSP 编译时包含所需要的资源。","code":[],"answer":"A","flag":false,"problem":"","options":["A. include","B. page","C. taglib","D. forward"],"answerSet":["A"],"multi":false},{"id":"choice-第 3 章　JSP 视图-（18）","type":"choice","chapter":"第 3 章　JSP 视图","no":"（18）","text":"重定向应该使用（　）方法。","code":[],"answer":"A","flag":false,"problem":"","options":["A. response.sendRedirect(\"login.jsp\")","B. request.sendRedirect(\"login.jsp\")","C. <jsp:forward page=\"login.jsp\"/>","D. <forward page=\"login.jsp\"/>"],"answerSet":["A"],"multi":false},{"id":"choice-第 3 章　JSP 视图-（19）","type":"choice","chapter":"第 3 章　JSP 视图","no":"（19）","text":"<jsp:useBean> 声明对象的默认有效范围为（　）。","code":[],"answer":"A","flag":false,"problem":"","options":["A. page","B. session","C. application","D. request"],"answerSet":["A"],"multi":false},{"id":"choice-第 3 章　JSP 视图-（20）","type":"choice","chapter":"第 3 章　JSP 视图","no":"（20）","text":"某 JSP 程序中声明使用 javaBean 的语句如下，要取出该 javaBean 的 loginName 属性值，以下语句正确的是（　）。","code":["<jsp:useBean id=\"user\" class=\"mypackage.User\" scope=\"page\"/>"],"answer":"A","flag":false,"problem":"","options":["A. <jsp:getProperty name=\"user\" property=\"loginName\"/>","B. <jsp:getProperty id=\"user\" property=\"loginName\"/>","C. <%=user.getLoginName()%>","D. <% =user.getProperty(\"loginName\") %>"],"answerSet":["A"],"multi":false},{"id":"choice-第 3 章　JSP 视图-（21）","type":"choice","chapter":"第 3 章　JSP 视图","no":"（21）","text":"以下（　）选项不属于浏览器的功能。","code":[],"answer":"B","flag":false,"problem":"","options":["A. 发送 HTTP 请求，并接收 HTTP 响应","B. 解析并展现 JSP 代码样式","C. 解析并运行 JavaScript 代码","D. 解析并展现 HTML 代码样式"],"answerSet":["B"],"multi":false},{"id":"choice-第 3 章　JSP 视图-（22）","type":"choice","chapter":"第 3 章　JSP 视图","no":"（22）","text":"以下（　）选项不属于 Web 服务器的功能。","code":[],"answer":"C","flag":true,"problem":"答案表述不严谨。“运行”JSP 页面确实是 Web 服务器（容器）的工作，只有“展示（渲染）给用户”才由浏览器完成；按字面 C 并非全部错误，属课本口径答案。","options":["A. 接收 HTTP 请求，并回应 HTTP","B. 动态编译 JSP 代码","C. 运行并展示 JSP 页面","D. 管理 Servlet 和 JSP 组件生命期"],"answerSet":["C"],"multi":false},{"id":"choice-第 3 章　JSP 视图-（23）","type":"choice","chapter":"第 3 章　JSP 视图","no":"（23）","text":"下面（　）选项属于解释型语言。","code":[],"answer":"D","flag":false,"problem":"","options":["A. HTML","B. JSP","C. Java","D. JavaScript"],"answerSet":["D"],"multi":false},{"id":"choice-第 4 章　Jakarta EL 表达式-（1）","type":"choice","chapter":"第 4 章　Jakarta EL 表达式","no":"（1）","text":"在会话范围内，查找 user 对象的密码，（　）选项正确。","code":[],"answer":"C","flag":false,"problem":"","options":["A. ${pageScope.user.pwd}","B. ${requestScope.user.pwd}","C. ${sessionScope.user.pwd}","D. ${applicationScope.user.pwd}"],"answerSet":["C"],"multi":false},{"id":"choice-第 4 章　Jakarta EL 表达式-（2）","type":"choice","chapter":"第 4 章　Jakarta EL 表达式","no":"（2）","text":"下面（　）选项不是 Jakarta EL 表达式的隐式对象。","code":[],"answer":"B","flag":false,"problem":"","options":["A. pageContext","B. page","C. header","D. cookie"],"answerSet":["B"],"multi":false},{"id":"choice-第 5 章　JSTL 标签库-（1）","type":"choice","chapter":"第 5 章　JSTL 标签库","no":"（1）","text":"下列不属于核心库标签的是（　）。","code":[],"answer":"C","flag":false,"problem":"","options":["A. choose","B. if","C. fmt","D. otherwise"],"answerSet":["C"],"multi":false},{"id":"choice-第 5 章　JSTL 标签库-（2）","type":"choice","chapter":"第 5 章　JSTL 标签库","no":"（2）","text":"下面不属于 JSTL 标签的是（　）。","code":[],"answer":"C","flag":false,"problem":"","options":["A. 核心标签库","B. 国际化/格式化标签库","C. HTML 标签库","D. SQL 标签库","E. 函数标签库"],"answerSet":["C"],"multi":false},{"id":"choice-第 5 章　JSTL 标签库-（3）","type":"choice","chapter":"第 5 章　JSTL 标签库","no":"（3）","text":"以下代码配置了一个自定义标签，这段代码应该位于（　）。","code":["<description>Spring Framework JSP Tag Library<\/description>","<tlib-version>4.0<\/tlib-version>","<short-name>spring<\/short-name>","<uri>http://www.springframework.org/tags<\/uri>"],"answer":"C","flag":false,"problem":"","options":["A. Tomcat 的 conf/server.xml 文件中","B. Jakarta Web 应用的 WEB-INF/web.xml 文件中","C. 一个 tld 文件中","D. Jakarta Web 应用的 META-INF/context.xml 文件中"],"answerSet":["C"],"multi":false},{"id":"choice-第 5 章　JSTL 标签库-（4）","type":"choice","chapter":"第 5 章　JSTL 标签库","no":"（4）","text":"以下不属于 <c:forEach> 标签属性的是（　）。","code":[],"answer":"B","flag":false,"problem":"","options":["A. var","B. value","C. items","D. varStatus"],"answerSet":["B"],"multi":false},{"id":"choice-第 5 章　JSTL 标签库-（5）","type":"choice","chapter":"第 5 章　JSTL 标签库","no":"（5）","text":"如下数据类型中，<c:forEach> 标签不能迭代的是（　）。","code":[],"answer":"D","flag":false,"problem":"","options":["A. java.util.Collection","B. 静态数组","C. java.util.Map","D. org.w3c.dom.Node","E. java.util.Iterator"],"answerSet":["D"],"multi":false},{"id":"choice-第 5 章　JSTL 标签库-（6）","type":"choice","chapter":"第 5 章　JSTL 标签库","no":"（6）","text":"以下不属于 <c:out> 标签属性的是（　）。","code":[],"answer":"A","flag":false,"problem":"","options":["A. var","B. value","C. escapeXml","D. default"],"answerSet":["A"],"multi":false},{"id":"choice-第 6 章　HTTP 状态管理-（1）","type":"choice","chapter":"第 6 章　HTTP 状态管理","no":"（1）","text":"下面关于 session 对象说法错误的是（　）。","code":[],"answer":"D","flag":true,"problem":"无法核对。D 选项后半句被照片裁切（“变量不会……”），若原句为“不会丢失/不会失效”，则 D 本身为正确表述，答案 D 就站不住；需对照课本原文核对。","options":["A. session 对象的类型是 HttpSession","B. session 对象提供 HTTP 服务器和 HTTP 客户端之间的会话","C. session 可以跨 HTTP 请求储存访问者的一些特定信息","D. 当用户在同一站点的页面之间跳转时，存储在 session 对象中的变量不会……（后半句被照片裁切）"],"answerSet":["D"],"multi":false},{"id":"choice-第 6 章　HTTP 状态管理-（2）","type":"choice","chapter":"第 6 章　HTTP 状态管理","no":"（2）","text":"下列关于 application 对象说法错误的是（　）。","code":[],"answer":"D","flag":false,"problem":"","options":["A. application 对象在 Tomcat 启动时自动创建","B. application 对象用来存储所有用户间的共享信息","C. application 对象可以在 Web 应用程序运行期间持久地保持数据","D. 在集群环境中，application 对象可用于存储所有站点的页面单击次数"],"answerSet":["D"],"multi":false},{"id":"choice-第 6 章　HTTP 状态管理-（3）","type":"choice","chapter":"第 6 章　HTTP 状态管理","no":"（3）","text":"不能在不同用户之间共享数据的方法是（　）。","code":[],"answer":"A","flag":false,"problem":"","options":["A. 利用 cookie","B. 利用文件系统","C. 利用数据库","D. 利用 ServletContext 对象"],"answerSet":["A"],"multi":false},{"id":"choice-第 6 章　HTTP 状态管理-（4）","type":"choice","chapter":"第 6 章　HTTP 状态管理","no":"（4）","text":"session 对象的（　）方法用于判断是否开始了新会话。","code":[],"answer":"D","flag":false,"problem":"","options":["A. begin()","B. isNewSessionID()","C. invalidate()","D. isNew()"],"answerSet":["D"],"multi":false},{"id":"choice-第 6 章　HTTP 状态管理-（5）","type":"choice","chapter":"第 6 章　HTTP 状态管理","no":"（5）","text":"如果编写一个计数器程序，用来记载当前网站的页面访问量，最好采用 JSP 中的（　）对象计数。","code":[],"answer":"D","flag":false,"problem":"","options":["A. page","B. session","C. request","D. application"],"answerSet":["D"],"multi":false},{"id":"choice-第 6 章　HTTP 状态管理-（6）","type":"choice","chapter":"第 6 章　HTTP 状态管理","no":"（6）","text":"Jakarta EE 中，HttpSession 接口位于（　）包中。","code":[],"answer":"B","flag":false,"problem":"","options":["A. jakarta.servlet","B. jakarta.servlet.http","C. jakarta.servlet.http.session","D. jakarta.servlet.session"],"answerSet":["B"],"multi":false},{"id":"choice-第 6 章　HTTP 状态管理-（7）","type":"choice","chapter":"第 6 章　HTTP 状态管理","no":"（7）","text":"关于 ServletContext 的表述，不正确的是（　）。","code":[],"answer":"C","flag":false,"problem":"","options":["A. 上下文对象是用来存储全局范围信息的对象","B. 一个 Web 应用只有一个上下文对象","C. 当服务器关闭的时候，上下文对象不会销毁","D. 当服务器启动的时候，就会为每一个应用创建一个上下文对象"],"answerSet":["C"],"multi":false},{"id":"choice-第 6 章　HTTP 状态管理-（8）","type":"choice","chapter":"第 6 章　HTTP 状态管理","no":"（8）","text":"以下（　）不是由 Servlet 容器创建的。","code":[],"answer":"C","flag":false,"problem":"","options":["A. session 对象","B. application 对象","C. cookie 对象","D. page 对象","E. request 对象"],"answerSet":["C"],"multi":false},{"id":"choice-第 6 章　HTTP 状态管理-（9）","type":"choice","chapter":"第 6 章　HTTP 状态管理","no":"（9）","text":"首次访问一个自定义 HttpServlet 时，不会创建（　）。","code":[],"answer":"C","flag":false,"problem":"","options":["A. ServletRequest 对象","B. ServletResponse 对象","C. ServletContext 对象","D. ServletConfig 对象"],"answerSet":["C"],"multi":false},{"id":"choice-第 6 章　HTTP 状态管理-（10）","type":"choice","chapter":"第 6 章　HTTP 状态管理","no":"（10）","text":"以下选项（　）用于在 Servlet 中删除指定的 cookie 对象。","code":[],"answer":"B","flag":false,"problem":"","options":["A. response.deleteCookie(cookie);","B. cookie.setMaxAge(0); response.addCookie(cookie);","C. cookie.setMaxAge(-1); response.addCookie(cookie);","D. request.deleteCookie(cookie);"],"answerSet":["B"],"multi":false},{"id":"choice-第 7 章　过滤器-（1）","type":"choice","chapter":"第 7 章　过滤器","no":"（1）","text":"所有的过滤器都应该实现（　）接口。","code":[],"answer":"A","flag":false,"problem":"","options":["A. Filter","B. FilterConfig","C. FilterChain","D. FilterName"],"answerSet":["A"],"multi":false},{"id":"choice-第 7 章　过滤器-（2）","type":"choice","chapter":"第 7 章　过滤器","no":"（2）","text":"（　）不属于过滤器的生命期管理方法。","code":[],"answer":"D","flag":false,"problem":"","options":["A. 过滤器构造函数","B. init() 方法","C. destroy() 方法","D. service() 方法"],"answerSet":["D"],"multi":false},{"id":"choice-第 7 章　过滤器-（3）","type":"choice","chapter":"第 7 章　过滤器","no":"（3）","text":"（　）不属于 FilterConfig 接口。","code":[],"answer":"C","flag":false,"problem":"","options":["A. getInitParameter()","B. getInitParameterNames()","C. getFilter()","D. getServletContext()"],"answerSet":["C"],"multi":false},{"id":"choice-第 7 章　过滤器-（4）","type":"choice","chapter":"第 7 章　过滤器","no":"（4）","text":"（　）属于 FilterChain 接口。","code":[],"answer":"A","flag":false,"problem":"","options":["A. doFilter()","B. doChain()","C. getFilter()","D. getChain()"],"answerSet":["A"],"multi":false},{"id":"choice-第 8 章　监听器-（1）","type":"choice","chapter":"第 8 章　监听器","no":"（1）","text":"Servlet API 中定义了一些事件类型，下列说法不正确的是（　）。","code":[],"answer":"C","flag":false,"problem":"","options":["A. Servlet 上下文相关事件","B. ServletRequest 相关事件","C. Cookie 相关事件","D. HttpSession 相关事件"],"answerSet":["C"],"multi":false},{"id":"choice-第 8 章　监听器-（2）","type":"choice","chapter":"第 8 章　监听器","no":"（2）","text":"给 application 对象设置属性信息时，会触发（　）事件。","code":[],"answer":"C","flag":false,"problem":"","options":["A. HttpSessionListener","B. ServletContextListener","C. ServletContextAttributeListener","D. ServletRequestAttributeListener"],"answerSet":["C"],"multi":false},{"id":"choice-第 8 章　监听器-（3）","type":"choice","chapter":"第 8 章　监听器","no":"（3）","text":"统计在线用户的数量，应该使用（　）监听器。","code":[],"answer":"B","flag":false,"problem":"","options":["A. ServletRequestListener","B. HttpSessionListener","C. ServletContextListener","D. PageListener"],"answerSet":["B"],"multi":false},{"id":"choice-第 8 章　监听器-（4）","type":"choice","chapter":"第 8 章　监听器","no":"（4）","text":"统计 Web 站点的被访问次数，应该使用（　）监听器。","code":[],"answer":"A","flag":false,"problem":"","options":["A. ServletRequestListener","B. HttpSessionListener","C. ServletContextListener","D. PageListener"],"answerSet":["A"],"multi":false},{"id":"choice-第 8 章　监听器-（5）","type":"choice","chapter":"第 8 章　监听器","no":"（5）","text":"在 Tomcat 启动时读取配置文件、加载对象，应该使用（　）监听器。","code":[],"answer":"C","flag":false,"problem":"","options":["A. ServletRequestListener","B. HttpSessionListener","C. ServletContextListener","D. ServletContextEvent"],"answerSet":["C"],"multi":false},{"id":"choice-第 9 章　文件上传-（1）","type":"choice","chapter":"第 9 章　文件上传","no":"（1）","text":"使用 form 表单上传图片或文件，如下属性配置不正确的是（　）。","code":[],"answer":"C","flag":false,"problem":"","options":["A. method = \"post\"","B. action = \"<%=basePath%>FileSvl\"","C. enctype = \"multipart\"","D. name = \"myform\""],"answerSet":["C"],"multi":false},{"id":"choice-第 9 章　文件上传-（2）","type":"choice","chapter":"第 9 章　文件上传","no":"（2）","text":"使用（　）不能实现在 Servlet 中接收浏览器上传的实体文件。","code":[],"answer":"C","flag":false,"problem":"","options":["A. SmartUpload","B. Apache 的 FileUpload","C. form 表单","D. Part"],"answerSet":["C"],"multi":false},{"id":"choice-第 9 章　文件上传-（3）","type":"choice","chapter":"第 9 章　文件上传","no":"（3）","text":"（　）方法不属于接口 Part。","code":[],"answer":"D","flag":false,"problem":"","options":["A. getSize()","B. write(String fileName)","C. getInputStream()","D. getWriter()"],"answerSet":["D"],"multi":false},{"id":"choice-第 10 章　AJAX-（1）","type":"choice","chapter":"第 10 章　AJAX","no":"（1）","text":"XMLHttpRequest 对象发送请求后，状态值 readyState 个数为（　）。","code":[],"answer":"C","flag":false,"problem":"","options":["A. 3 个","B. 4 个","C. 5 个","D. 6 个"],"answerSet":["C"],"multi":false},{"id":"choice-第 10 章　AJAX-（2）","type":"choice","chapter":"第 10 章　AJAX","no":"（2）","text":"使用 AJAX 会带来很多好处，不是 AJAX 的好处的是（　）。","code":[],"answer":"A","flag":false,"problem":"","options":["A. 减少了 Web 服务器的并发压力","B. 局部刷新页面","C. 用户反馈更及时","D. 利用客户端闲暇时间下载数据"],"answerSet":["A"],"multi":false},{"id":"choice-第 10 章　AJAX-（3）","type":"choice","chapter":"第 10 章　AJAX","no":"（3）","text":"下面（　）技术，与 AJAX 无关。","code":[],"answer":"B","flag":false,"problem":"","options":["A. 异步","B. CSS","C. XML","D. JS"],"answerSet":["B"],"multi":false},{"id":"choice-第 10 章　AJAX-（4）","type":"choice","chapter":"第 10 章　AJAX","no":"（4）","text":"jQuery 的 AJAX 操作，依赖于下面（　）技术。","code":[],"answer":"C","flag":false,"problem":"","options":["A. DOM","B. JS 的异步","C. 封装了 XMLHttpRequest","D. eval()"],"answerSet":["C"],"multi":false},{"id":"choice-第 10 章　AJAX-（5）","type":"choice","chapter":"第 10 章　AJAX","no":"（5）","text":"JSON 与 XML 比较，下面不正确的是（　）。","code":[],"answer":"C","flag":false,"problem":"","options":["A. JSON 传输数据量小，XML 传输数据量大","B. XML 数据可以自描述，JSON 数据不能自描述","C. XML 和 JSON 都可以使用 DOM 解析","D. XML 中可以使用注释，JSON 不能使用注释"],"answerSet":["C"],"multi":false},{"id":"choice-第 10 章　AJAX-（6）","type":"choice","chapter":"第 10 章　AJAX","no":"（6）","text":"如下（　）方法，不属于 XMLHttpRequest 对象。","code":[],"answer":"D","flag":false,"problem":"","options":["A. abort()","B. send()","C. open()","D. getJson()"],"answerSet":["D"],"multi":false},{"id":"choice-第 10 章　AJAX-（7）","type":"choice","chapter":"第 10 章　AJAX","no":"（7）","text":"使用 jQuery，不能发送 AJAX 请求的是（　）。","code":[],"answer":"D","flag":false,"problem":"","options":["A. $.ajax({…})","B. $.get(\"test.php\", { name: \"John\", time: \"2pm\" })","C. $.post(\"test.php\", { 'choices[]': [\"Jon\", \"Susan\"] })","D. $.send(\"test.php\", { name: \"John\", time: \"2pm\" })","E. $.getJSON(\"test.js\", function(json){ … })"],"answerSet":["D"],"multi":false},{"id":"choice-第 11 章　异步处理-（1）","type":"choice","chapter":"第 11 章　异步处理","no":"（1）","text":"下面（　）环境对象表示 Web 服务器异步环境。","code":[],"answer":"B","flag":false,"problem":"","options":["A. pageContext","B. AsyncContext","C. ServletContext","D. ApplicationContext"],"answerSet":["B"],"multi":false},{"id":"choice-第 11 章　异步处理-（2）","type":"choice","chapter":"第 11 章　异步处理","no":"（2）","text":"如何创建 AsyncContext 环境？（　）","code":[],"answer":"B","flag":true,"problem":"答案不唯一。startAsync() 本身就是 ServletRequest 接口中定义的方法，A“接口直接调用 startAsync()”与 B“request 对象调用 startAsync()”实质相同，单选下 A 也成立。","options":["A. ServletRequest 接口直接调用 startAsync() 方法","B. request 对象调用 startAsync() 方法","C. new AsyncContext()","D. response 对象调用 startAsync() 方法"],"answerSet":["B"],"multi":false},{"id":"choice-第 11 章　异步处理-（3）","type":"choice","chapter":"第 11 章　异步处理","no":"（3）","text":"启动 AsyncContext 环境后，（　）会结束 response 对象的数据输出。","code":[],"answer":"A","flag":false,"problem":"","options":["A. 调用 AsyncContext 的 complete() 方法","B. 异步操作异常退出","C. 调用 response 的 close() 方法"],"answerSet":["A"],"multi":false},{"id":"choice-第 11 章　异步处理-（4）","type":"choice","chapter":"第 11 章　异步处理","no":"（4）","text":"在同一线程中，重复调用 ServletRequest.startAsync()，会发生的是（　）。","code":[],"answer":"C","flag":false,"problem":"","options":["A. 再次创建新的 AsyncContext 对象","B. 再次初始化 AsyncContext 对象","C. 返回相同的 AsyncContext 对象","D. 二次调用不会做任何操作"],"answerSet":["C"],"multi":false},{"id":"choice-第 11 章　异步处理-（5）","type":"choice","chapter":"第 11 章　异步处理","no":"（5）","text":"（　）方法不属于异步监听器 AsyncListener。","code":[],"answer":"B","flag":false,"problem":"","options":["A. onStartAsync()","B. onStopAsync()","C. onComplete()","D. onTimeout()","E. onError()"],"answerSet":["B"],"multi":false},{"id":"choice-第 11 章　异步处理-（6）","type":"choice","chapter":"第 11 章　异步处理","no":"（6）","text":"关于非阻塞 IO 的描述，以下选项描述不正确的是（　）。","code":[],"answer":"D","flag":false,"problem":"","options":["A. NIO 的底层是通过 ServletInputStream 和 ServletOutputStream 来实现的","B. ServletInputStream 设置 setReadListener() 监听器，可以实现非阻塞读","C. ServletOutputStream 设置 setWriteListener() 监听器，可以实现非阻塞写","D. 非阻塞 IO 操作，在同步模式和异步模式下都支持"],"answerSet":["D"],"multi":false},{"id":"choice-第 11 章　异步处理-（7）","type":"choice","chapter":"第 11 章　异步处理","no":"（7）","text":"（　）方法不属于 ReadListener 监听器。","code":[],"answer":"D","flag":false,"problem":"","options":["A. onDataAvailable()","B. onAllDataRead()","C. onError()","D. onReadReady()"],"answerSet":["D"],"multi":false},{"id":"choice-第 11 章　异步处理-（8）","type":"choice","chapter":"第 11 章　异步处理","no":"（8）","text":"（　）方法属于 WriteListener 监听器。","code":[],"answer":"A","flag":true,"problem":"答案不唯一。WriteListener 接口包含 onWritePossible() 和 onError() 两个方法，A、B 都正确，单选形式下答案 A 不唯一（宜改为多选）。","options":["A. onWritePossible()","B. onError()","C. onAllDataWrite()","D. onDataAvailable()"],"answerSet":["A"],"multi":false},{"id":"blank-第 1 章　Jakarta EE 概述-（1）","type":"blank","chapter":"第 1 章　Jakarta EE 概述","no":"（1）","text":"Jakarta EE 10 中的 Servlet 版本是 ______，对应的 Web 服务器应该选择 ______。","code":[],"answer":"Servlet 6.0；Tomcat 10.1","flag":false,"problem":"","blanks":[["Servlet 6.0"],["Tomcat 10.1"]]},{"id":"blank-第 1 章　Jakarta EE 概述-（2）","type":"blank","chapter":"第 1 章　Jakarta EE 概述","no":"（2）","text":"Jakarta EE 的全称是 ______。","code":[],"answer":"Jakarta Enterprise Edition（Jakarta 企业版）","flag":false,"problem":"","blanks":[["Jakarta Enterprise Edition","Jakarta 企业版","Jakarta Enterprise Edition（Jakarta 企业版）"]]},{"id":"blank-第 1 章　Jakarta EE 概述-（3）","type":"blank","chapter":"第 1 章　Jakarta EE 概述","no":"（3）","text":"Jakarta EE 与 Java SE 项目的主要区别是：Java SE 采用 C/S 模式，程序运行在客户端；而 Jakarta EE 采用 B/S 模式，程序运行在 ______ 端。","code":[],"answer":"服务器","flag":false,"problem":"","blanks":[["服务器"]]},{"id":"blank-第 1 章　Jakarta EE 概述-（5）","type":"blank","chapter":"第 1 章　Jakarta EE 概述","no":"（5）","text":"Jakarta Web 应用应该部署在 Tomcat 的 ______ 目录下。","code":[],"answer":"webapps","flag":false,"problem":"","blanks":[["webapps"]]},{"id":"blank-第 1 章　Jakarta EE 概述-（6）","type":"blank","chapter":"第 1 章　Jakarta EE 概述","no":"（6）","text":"JSP 页面被访问时会自动翻译成 *.java 文件，这些文件会放在 Tomcat 的 ______ 目录下。","code":[],"answer":"work","flag":false,"problem":"","blanks":[["work"]]},{"id":"blank-第 1 章　Jakarta EE 概述-（7）","type":"blank","chapter":"第 1 章　Jakarta EE 概述","no":"（7）","text":"HTTP 访问 Tomcat 下的 Web 应用，默认使用的端口是 ______。","code":[],"answer":"8080","flag":false,"problem":"","blanks":[["8080"]]},{"id":"blank-第 1 章　Jakarta EE 概述-（8）","type":"blank","chapter":"第 1 章　Jakarta EE 概述","no":"（8）","text":"Jakarta EE 10 核心架构图，体现的最重要的思想是 ______ 与 ______ 的关系。","code":[],"answer":"组件；容器","flag":false,"problem":"","blanks":[["组件"],["容器"]]},{"id":"blank-第 1 章　Jakarta EE 概述-（9）","type":"blank","chapter":"第 1 章　Jakarta EE 概述","no":"（9）","text":"JSP 页面的运行结果是 ______。","code":[],"answer":"HTML 页面","flag":false,"problem":"","blanks":[["HTML 页面"]]},{"id":"blank-第 1 章　Jakarta EE 概述-（10）","type":"blank","chapter":"第 1 章　Jakarta EE 概述","no":"（10）","text":"Jakarta EE 10 最主要的开发架构是 ______ 架构与 ______ 架构。","code":[],"answer":"B/S；MVC","flag":false,"problem":"","blanks":[["B/S"],["MVC"]]},{"id":"blank-第 1 章　Jakarta EE 概述-（11）","type":"blank","chapter":"第 1 章　Jakarta EE 概述","no":"（11）","text":"HTTP 是无状态、面向连接的，它底层基于传输层的 ______ 协议。","code":[],"answer":"TCP","flag":false,"problem":"","blanks":[["TCP"]]},{"id":"blank-第 1 章　Jakarta EE 概述-（12）","type":"blank","chapter":"第 1 章　Jakarta EE 概述","no":"（12）","text":"JSP 的本质是特殊的 Servlet，它与 Servlet 的定位不同，Servlet 的定位是 ______，而 JSP 的定位是 ______。","code":[],"answer":"控制器；视图","flag":false,"problem":"","blanks":[["控制器"],["视图"]]},{"id":"blank-第 1 章　Jakarta EE 概述-（13）","type":"blank","chapter":"第 1 章　Jakarta EE 概述","no":"（13）","text":"Jakarta EE 是 ______ 的产品。","code":[],"answer":"Eclipse 基金会","flag":false,"problem":"","blanks":[["Eclipse 基金会"]]},{"id":"judge-第 4 章　Jakarta EL 表达式-（3）","type":"judge","chapter":"第 4 章　Jakarta EL 表达式","no":"（3）","text":"Jakarta EL 表达式，使用 ${…} 与 #{…} 都可以，解析效果相同。","code":[],"answer":"对","flag":false,"problem":""},{"id":"judge-第 4 章　Jakarta EL 表达式-（4）","type":"judge","chapter":"第 4 章　Jakarta EL 表达式","no":"（4）","text":"如果不使用隐式对象，${user.uname} 会默认从 request 对象去查找。","code":[],"answer":"错","flag":false,"problem":""},{"id":"judge-第 4 章　Jakarta EL 表达式-（5）","type":"judge","chapter":"第 4 章　Jakarta EL 表达式","no":"（5）","text":"在 Jakarta EL 表达式中，可以直接调用 bean 对象的所有公用方法。","code":[],"answer":"对","flag":false,"problem":""},{"id":"judge-第 4 章　Jakarta EL 表达式-（6）","type":"judge","chapter":"第 4 章　Jakarta EL 表达式","no":"（6）","text":"在 Jakarta EL 表达式中，可以直接进行逻辑运算和关系运算。","code":[],"answer":"对","flag":false,"problem":""},{"id":"judge-第 5 章　JSTL 标签库-（7）","type":"judge","chapter":"第 5 章　JSTL 标签库","no":"（7）","text":"<c:out> 标签与 <%=脚本表达式%> 或 ${el表达式} 的功能基本一致。","code":[],"answer":"对","flag":false,"problem":""},{"id":"judge-第 5 章　JSTL 标签库-（8）","type":"judge","chapter":"第 5 章　JSTL 标签库","no":"（8）","text":"使用 <c:set> 标签，可以把指定的值存储到 pageContext 域对象中。","code":[],"answer":"对","flag":false,"problem":""},{"id":"judge-第 5 章　JSTL 标签库-（9）","type":"judge","chapter":"第 5 章　JSTL 标签库","no":"（9）","text":"<c:choose> 中至少要包含一个子标签 <c:when> 和一个 <c:otherwise>。","code":[],"answer":"错","flag":false,"problem":""},{"id":"judge-第 5 章　JSTL 标签库-（10）","type":"judge","chapter":"第 5 章　JSTL 标签库","no":"（10）","text":"<c:import> 导入资源，url 可以是绝对路径也可以是相对路径。","code":[],"answer":"对","flag":false,"problem":""},{"id":"judge-第 7 章　过滤器-（5）","type":"judge","chapter":"第 7 章　过滤器","no":"（5）","text":"过滤器都是单例模式，即 Servlet 容器会自动创建一个唯一的过滤器对象。","code":[],"answer":"对","flag":false,"problem":""},{"id":"judge-第 7 章　过滤器-（6）","type":"judge","chapter":"第 7 章　过滤器","no":"（6）","text":"过滤器用于处理 HTTP 的请求信息，HTTP 的回应信息不会做过滤处理。","code":[],"answer":"错","flag":false,"problem":""},{"id":"judge-第 8 章　监听器-（6）","type":"judge","chapter":"第 8 章　监听器","no":"（6）","text":"自定义监听器，默认都是单例对象。","code":[],"answer":"对","flag":false,"problem":""},{"id":"judge-第 8 章　监听器-（7）","type":"judge","chapter":"第 8 章　监听器","no":"（7）","text":"@WebListener 与 web.xml 中配置 <listener> 都可以声明监听器。","code":[],"answer":"对","flag":false,"problem":""},{"id":"judge-第 9 章　文件上传-（4）","type":"judge","chapter":"第 9 章　文件上传","no":"（4）","text":"实体文件上传时，文件名使用 <input type=\"text\" name=\"fname\"/> 同时上传，在 Servlet 中，可以使用 request.getParameter() 直接接收文件名。","code":[],"answer":"错","flag":true,"problem":"照片上没勾选，按教材（multipart/form-data 场景）补答为“错”；但 Servlet 3.0 起只要加了 @MultipartConfig，request.getParameter() 能取到普通文本字段的值，严格说应为“对”，请按老师口径确认。"},{"id":"judge-第 10 章　AJAX-（8）","type":"judge","chapter":"第 10 章　AJAX","no":"（8）","text":"使用 Applet 也可以发送客户端的异步请求给 Web 服务器。","code":[],"answer":"对","flag":false,"problem":""},{"id":"judge-第 11 章　异步处理-（9）","type":"judge","chapter":"第 11 章　异步处理","no":"（9）","text":"参见如下代码，Servlet 的 doGet() 方法的入参 request、response 对象，与 AsyncContext 中获取的 request2、response2 对象是完全不同的对象。","code":["protected void doGet(HttpServletRequest request,","                     HttpServletResponse response)","        throws ServletException, IOException {","    AsyncContext ac = request.startAsync();","    ServletRequest  request2  = ac.getRequest();","    ServletResponse response2 = ac.getResponse();","}"],"answer":"错","flag":true,"problem":"图片未作答（括号里的“对/错”没有被勾选）。本题按 Servlet 规范补答为“错”：startAsync() 初始化 AsyncContext 时放入的就是原始 request、response 对象，ac.getRequest() 返回的仍是同一个请求对象，说“完全不同的对象”不成立。"}],"footnote":"题库来源：《Jakarta Web 应用开发技术》课后习题（按课本照片整理）。共 112 题：选择 85、填空 12、判断 15。答案按图片上的手写答案录入，不含解析；标 ★ 的题目答案存疑，作答后会显示说明。　第 1 章　Jakarta EE 概述（4） 原题图片未作答，网页版已略去（可在 Word 版中查看）。"};
+
+/* ================= 状态 ================= */
+const state = {
+  items: [],        // 当前题库（顺序数组）
+  idx: 0,
+  answers: {},      // id -> {done:true, ok:boolean, given:any}
+  reveal: false,
+  startedAt: Date.now(),
+  filtered: [],
+  mode: 'all',      // all | wrong
+};
+
+const $ = (s) => document.querySelector(s);
+const el = (tag, cls, text) => {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text !== undefined) n.textContent = text;
+  return n;
+};
+
+const TYPE_NAME = { choice: '选择题', blank: '填空题', judge: '判断题' };
+const TYPE_CLS  = { choice: '', blank: 'blank', judge: 'judge' };
+
+/* ================= 工具 ================= */
+function norm(s) {
+  return String(s == null ? '' : s)
+    .replace(/[\uFF01-\uFF5E]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0))
+    .replace(/[\s\u3000]+/g, '')
+    .replace(/[，。；：、,.;:!？?！"'“”‘’（）()【】\[\]《》<>]/g, '')
+    .toLowerCase();
+}
+
+function shuffleArr(a) {
+  const r = a.slice();
+  for (let i = r.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [r[i], r[j]] = [r[j], r[i]];
+  }
+  return r;
+}
+
+/* ================= 初始化 ================= */
+function initFilters() {
+  const chapters = [...new Set(QUIZ.items.map(i => i.chapter))];
+  const sel = $('#fChapter');
+  sel.appendChild(new Option('全部章节', 'all'));
+  chapters.forEach(c => sel.appendChild(new Option(c, c)));
+  $('#poolInfo').textContent =
+    `共 ${QUIZ.items.length} 题（选择 ${count('choice')} · 填空 ${count('blank')} · 判断 ${count('judge')}）`;
+  $('#footInfo').textContent = QUIZ.footnote || '';
+}
+const count = t => QUIZ.items.filter(i => i.type === t).length;
+
+function buildPool() {
+  const t = $('#fType').value;
+  const c = $('#fChapter').value;
+  let pool = QUIZ.items.filter(i => (t === 'all' || i.type === t) && (c === 'all' || i.chapter === c));
+  if ($('#shuffle').checked) pool = shuffleArr(pool);
+  state.items = pool;
+  state.idx = 0;
+  state.answers = {};
+  state.startedAt = Date.now();
+  state.mode = 'all';
+  $('#finish').classList.add('hidden');
+  $('#cardArea').classList.remove('hidden');
+  render();
+  updateMeters();
+}
+
+/* ================= 渲染 ================= */
+function cur() { return state.items[state.idx]; }
+
+function render() {
+  const area = $('#cardArea');
+  area.innerHTML = '';
+  if (!state.items.length) {
+    const c = el('div', 'card');
+    c.appendChild(el('p', 'stem', '当前筛选条件下没有题目，换个题型或章节试试。'));
+    area.appendChild(c);
+    return;
+  }
+  const item = cur();
+  const st = state.answers[item.id] || null;
+  const card = el('div', 'card');
+
+  // meta
+  const meta = el('div', 'qmeta');
+  meta.appendChild(el('span', 'chip ' + TYPE_CLS[item.type], TYPE_NAME[item.type]));
+  meta.appendChild(el('span', 'sum', `${item.chapter} · ${item.no}`));
+  if (item.flag) meta.appendChild(el('span', 'chip flag', '★ 答案存疑'));
+  card.appendChild(meta);
+
+  // 题干
+  const stem = el('div', 'stem');
+  const p = el('p', '', item.text);
+  stem.appendChild(p);
+  card.appendChild(stem);
+
+  // 代码
+  if (item.code && item.code.length) {
+    const cb = el('div', 'code');
+    const pre = el('pre');
+    pre.textContent = item.code.join('\n');
+    cb.appendChild(pre);
+    card.appendChild(cb);
+  }
+
+  const body = el('div', 'body');
+  card.appendChild(body);
+
+  if (item.type === 'choice') renderChoice(item, body, st);
+  if (item.type === 'judge')  renderJudge(item, body, st);
+  if (item.type === 'blank')  renderBlank(item, body, st);
+
+  // 反馈
+  const fb = el('div', 'fb hidden');
+  card.appendChild(fb);
+  if (st && st.done) paintFeedback(fb, item, st);
+
+  // 导航
+  const nav = el('div', 'nav');
+  const prev = el('button', 'ghost', '← 上一题');
+  prev.disabled = state.idx === 0;
+  prev.onclick = () => go(-1);
+  const tip = el('span', 'tip', `${state.idx + 1} / ${state.items.length}`);
+  const endBtn = el('button', 'ghost', '结束答题');
+  endBtn.id = 'btnEnd';
+  endBtn.title = '随时交卷，查看本轮成绩与错题';
+  endBtn.onclick = () => showFinish();
+  const next = el('button', 'primary', state.idx === state.items.length - 1 ? '完成本组 →' : '下一题 →');
+  next.onclick = () => go(1);
+  nav.append(prev, tip, endBtn, next);
+  card.appendChild(nav);
+
+  area.appendChild(card);
+  updateMeters();
+}
+
+function renderChoice(item, body, st) {
+  const multi = item.multi;
+  const box = el('div', 'body');
+  box.style.gap = '9px';
+  item.options.forEach((opt, i) => {
+    const letter = opt.trim().charAt(0);
+    const b = el('button', 'opt');
+    b.dataset.letter = letter;
+    b.appendChild(el('span', 'k', letter));
+    b.appendChild(el('span', 't', opt.replace(/^[A-Za-z][.、．]\s*/, '')));
+    if (st && st.done) {
+      b.disabled = true;
+      const right = item.answerSet.includes(letter);
+      const given = (st.given || []).includes(letter);
+      if (right) b.classList.add('correct');
+      else if (given) b.classList.add('wrong');
+    } else if (state.reveal) {
+      if (item.answerSet.includes(letter)) b.classList.add('hint');
+    }
+    b.onclick = () => {
+      if (multi) {
+        b.classList.toggle('picked');
+        b.style.outline = b.classList.contains('picked') ? '2px solid #1f3864' : '';
+        const picked = [...box.querySelectorAll('.opt.picked')].map(x => x.dataset.letter);
+        submit.disabled = picked.length === 0;
+        submit.textContent = picked.length ? `提交（已选 ${picked.length} 项）` : '提交';
+      } else {
+        answerChoice(item, [letter], box);
+      }
+    };
+    box.appendChild(b);
+  });
+
+  let submit = null;
+  if (multi && !(st && st.done)) {
+    submit = el('button', 'primary', '提交');
+    submit.disabled = true;
+    submit.style.alignSelf = 'flex-start';
+    submit.style.marginTop = '4px';
+    submit.onclick = () => {
+      const picked = [...box.querySelectorAll('.opt.picked')].map(x => x.dataset.letter);
+      answerChoice(item, picked, box);
+    };
+    body.appendChild(box);
+    body.appendChild(submit);
+    body.appendChild(el('div', 'sum', '本题为多选题，选好全部选项后点“提交”。'));
+    return;
+  }
+  body.appendChild(box);
+}
+
+function renderJudge(item, body, st) {
+  const row = el('div', 'judge-row');
+  ['对', '错'].forEach(v => {
+    const b = el('button', 'opt');
+    b.appendChild(el('span', 't', v));
+    if (st && st.done) {
+      b.disabled = true;
+      if (item.answer === v) b.classList.add('correct');
+      else if (st.given === v) b.classList.add('wrong');
+    } else if (state.reveal && item.answer === v) {
+      b.classList.add('hint');
+    }
+    b.onclick = () => answerJudge(item, v);
+    row.appendChild(b);
+  });
+  body.appendChild(row);
+}
+
+function renderBlank(item, body, st) {
+  const wrap = el('div');
+  const inputs = [];
+  item.blanks.forEach((cands, i) => {
+    const line = el('div', 'blankline');
+    if (item.blanks.length > 1) line.appendChild(el('span', 'blank-no', `第 ${i + 1} 空`));
+    const inp = el('input');
+    inp.type = 'text';
+    inp.placeholder = item.blanks.length > 1 ? `第 ${i + 1} 空` : '在此输入答案';
+    inp.autocomplete = 'off';
+    inp.spellcheck = false;
+    if (st && st.done && st.given) {
+      inp.value = st.given[i] || '';
+      inp.disabled = true;
+      inp.classList.add(st.parts && st.parts[i] ? 'ok' : 'no');
+    }
+    inp.addEventListener('keydown', e => {
+      if (e.key === 'Enter') { e.preventDefault(); checkBlank(item, inputs); }
+    });
+    inputs.push(inp);
+    line.appendChild(inp);
+    wrap.appendChild(line);
+  });
+  body.appendChild(wrap);
+
+  if (!(st && st.done)) {
+    const btn = el('button', 'primary', '检查答案');
+    btn.style.alignSelf = 'flex-start';
+    btn.style.marginTop = '4px';
+    btn.onclick = () => checkBlank(item, inputs);
+    body.appendChild(btn);
+    if (state.reveal) body.appendChild(el('div', 'sum', '参考答案：' + item.answer));
+  }
+  setTimeout(() => { if (!(st && st.done)) inputs[0] && inputs[0].focus(); }, 30);
+}
+
+/* ================= 判题 ================= */
+function normOk(values, cands) {
+  return values.map((v, i) => {
+    const nv = norm(v);
+    if (!nv) return false;
+    const list = (cands[i] || []).map(norm).filter(Boolean);
+    return list.some(c => c === nv || (c.length >= 2 && nv.includes(c)));
+  });
+}
+
+function answerChoice(item, letters, box) {
+  if (state.answers[item.id]) return;
+  const ok = letters.length === item.answerSet.length &&
+             letters.every(l => item.answerSet.includes(l));
+  state.answers[item.id] = { done: true, ok, given: letters };
+  render();
+}
+
+function answerJudge(item, v) {
+  if (state.answers[item.id]) return;
+  state.answers[item.id] = { done: true, ok: v === item.answer, given: v };
+  render();
+}
+
+function checkBlank(item, inputs) {
+  if (state.answers[item.id]) return;
+  const vals = inputs.map(i => i.value.trim());
+  const parts = normOk(vals, item.blanks);
+  const ok = parts.length > 0 && parts.every(Boolean);
+  state.answers[item.id] = { done: true, ok, given: vals, parts };
+  render();
+}
+
+function paintFeedback(fb, item, st) {
+  fb.classList.remove('hidden', 'ok', 'bad', 'info');
+  if (st.ok) {
+    fb.classList.add('ok');
+    fb.innerHTML = '<b>✔ 答对了</b>';
+  } else {
+    fb.classList.add('bad');
+    const ans = item.type === 'blank'
+      ? `参考答案：<b>${esc(item.answer)}</b>`
+      : `正确答案：<b>${esc(item.answer)}</b>`;
+    fb.innerHTML = `<b>✘ 答错了</b>　${ans}`;
+  }
+  if (item.problem) {
+    const d = el('div', 'note', '★ 答案存疑：' + item.problem);
+    fb.appendChild(d);
+  }
+}
+
+function esc(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+/* ================= 导航与统计 ================= */
+function go(step) {
+  const next = state.idx + step;
+  if (next < 0) return;
+  if (next >= state.items.length) {
+    if (allDone()) showFinish();
+    else {
+      // 跳到第一个未答题
+      const i = state.items.findIndex(it => !state.answers[it.id]);
+      if (i >= 0) { state.idx = i; render(); }
+      else showFinish();
+    }
+    return;
+  }
+  state.idx = next;
+  render();
+}
+
+function allDone() {
+  return state.items.length > 0 && state.items.every(it => state.answers[it.id]);
+}
+
+function stats() {
+  const done = Object.values(state.answers).filter(a => a.done);
+  const ok = done.filter(a => a.ok).length;
+  const bad = done.length - ok;
+  return { done: done.length, ok, bad, total: state.items.length };
+}
+
+function updateMeters() {
+  const s = stats();
+  $('#mDone').textContent = `${s.done} / ${s.total}`;
+  $('#mOk').textContent = s.ok;
+  $('#mBad').textContent = s.bad;
+  $('#mRate').textContent = s.done ? Math.round(s.ok / s.done * 100) + '%' : '—';
+  $('#barFill').style.width = s.total ? (s.done / s.total * 100).toFixed(1) + '%' : '0';
+  $('#wrongN').textContent = s.bad;
+  $('#btnWrong').disabled = s.bad === 0;
+}
+
+function fmtTime(ms) {
+  const s = Math.round(ms / 1000);
+  if (s < 60) return s + ' 秒';
+  return Math.floor(s / 60) + ' 分 ' + (s % 60) + ' 秒';
+}
+
+function showFinish() {
+  const s = stats();
+  $('#cardArea').classList.add('hidden');
+  $('#finish').classList.remove('hidden');
+  $('#finishTitle').textContent = state.mode === 'wrong' ? '错题练习完成 ✅' : '这一轮做完了 🎉';
+  $('#fRate').textContent = s.done ? Math.round(s.ok / s.done * 100) + '%' : '—';
+  $('#fOk').textContent = s.ok;
+  $('#fBad').textContent = s.bad;
+  $('#fTime').textContent = fmtTime(Date.now() - state.startedAt);
+  $('#finishSub').textContent = state.mode === 'wrong'
+    ? `本轮练 ${s.total} 道错题，已答 ${s.done} 道。`
+    : `本次共 ${s.total} 题，已答 ${s.done} 题。`;
+  const list = $('#wrongList');
+  list.innerHTML = '';
+  const wrongs = state.items.filter(it => state.answers[it.id] && !state.answers[it.id].ok);
+  $('#btnWrongOnly').classList.toggle('hidden', wrongs.length === 0);
+
+  const firstUndone = state.items.findIndex(it => !state.answers[it.id]);
+  const resume = $('#btnResume');
+  if (firstUndone >= 0) {
+    resume.classList.remove('hidden');
+    resume.textContent = `继续作答（还有 ${state.items.length - s.done} 题）`;
+    resume.onclick = () => {
+      $('#finish').classList.add('hidden');
+      $('#cardArea').classList.remove('hidden');
+      state.idx = firstUndone;
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+  } else {
+    resume.classList.add('hidden');
+  }
+  if (!wrongs.length) {
+    list.appendChild(el('p', 'sum', s.done === 0 ? '还没有作答，暂无错题。' : '全部答对，没有错题。'));
+  } else {
+    wrongs.forEach(it => {
+      const box = el('div', 'wi');
+      const h = el('div', 'h');
+      h.appendChild(el('span', 'chip ' + TYPE_CLS[it.type], TYPE_NAME[it.type]));
+      h.appendChild(el('span', '', `${it.chapter} · ${it.no}`));
+      box.appendChild(h);
+      box.appendChild(el('div', 'q', it.text));
+      const a = el('div', 'a');
+      const givenTxt = it.type === 'blank'
+        ? (state.answers[it.id].given || []).join(' / ')
+        : (state.answers[it.id].given || []).join('、');
+      a.innerHTML = `正确答案：<b>${esc(it.answer)}</b>　<em>你的答案：${esc(givenTxt || '未填')}</em>`;
+      box.appendChild(a);
+      list.appendChild(box);
+    });
+  }
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* ================= 事件 ================= */
+$('#fType').onchange = buildPool;
+$('#fChapter').onchange = buildPool;
+$('#shuffle').onchange = buildPool;
+$('#reveal').onchange = e => { state.reveal = e.target.checked; render(); };
+$('#btnRestart').onclick = () => { buildPool(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+
+/* 再刷一遍：只重做当前这一组（全量或错题组），不动筛选条件 */
+$('#btnAgain').onclick = () => {
+  state.answers = {};
+  state.idx = 0;
+  state.startedAt = Date.now();
+  $('#finish').classList.add('hidden');
+  $('#cardArea').classList.remove('hidden');
+  render();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+};
+
+/* 错题练习：把本轮做错的题单独攒成一组重做 */
+function startWrongRound() {
+  const wrongs = state.items.filter(it => state.answers[it.id] && !state.answers[it.id].ok);
+  if (!wrongs.length) return;
+  state.items = wrongs.slice();
+  state.idx = 0;
+  state.answers = {};
+  state.startedAt = Date.now();
+  state.mode = 'wrong';
+  $('#finish').classList.add('hidden');
+  $('#cardArea').classList.remove('hidden');
+  render();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+$('#btnWrong').onclick = startWrongRound;
+$('#btnWrongOnly').onclick = startWrongRound;
+
+document.addEventListener('keydown', e => {
+  const inInput = e.target && e.target.tagName === 'INPUT' && e.target.type === 'text';
+  const card = cur();
+  if (!card) return;
+  if (e.key === 'Enter' && !inInput) { e.preventDefault(); go(1); return; }
+  if (e.key === 'ArrowRight') { e.preventDefault(); go(1); return; }
+  if (e.key === 'ArrowLeft')  { e.preventDefault(); go(-1); return; }
+  if (inInput) return;
+  if (state.answers[card.id]) return;
+  const n = parseInt(e.key, 10);
+  if (!n) return;
+  if (card.type === 'choice') {
+    const opt = card.options[n - 1];
+    if (!opt) return;
+    const letter = opt.trim().charAt(0);
+    if (card.multi) {
+      const b = [...document.querySelectorAll('.opt')].find(x => x.dataset.letter === letter);
+      if (b) b.click();
+    } else {
+      answerChoice(card, [letter]);
+    }
+    e.preventDefault();
+  } else if (card.type === 'judge' && (n === 1 || n === 2)) {
+    answerJudge(card, n === 1 ? '对' : '错');
+    e.preventDefault();
+  }
+});
+
+/* ================= 启动 ================= */
+initFilters();
+buildPool();
+</script>
+</body>
+</html>
